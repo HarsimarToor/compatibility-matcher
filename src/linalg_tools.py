@@ -1,7 +1,7 @@
 """
-linalg_tools.py - Our OWN linear algebra functions (no NumPy shortcuts).
+linalg_tools.py - Linear algebra functions written from scratch (no NumPy shortcuts).
 
-Every function here is written from scratch so we can explain it in the
+Every function here is written step by step so it can be explained in the
 defense. tests/tests.py checks each one against NumPy.
 
 Chapter map
@@ -22,7 +22,12 @@ import math
 from fractions import Fraction
 from numbers import Integral, Rational
 
-TOL = 1e-9  
+TOL = 1e-9  # a float smaller than this counts as zero
+
+
+# ----------------------------------------------------------------------------
+# Small helpers
+# ----------------------------------------------------------------------------
 def _is_zero(x):
     """True if x is zero (exactly for Fractions/ints, within TOL for floats)."""
     if isinstance(x, Rational):

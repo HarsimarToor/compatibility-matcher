@@ -5,7 +5,7 @@ Run all tests (plain Python, no extra tools):   python tests/tests.py
 Or with pytest:                                  python -m pytest tests/tests.py
 
 Every expected value below was worked out by hand (see the Study Guide) and
-by computer. Test 13 compares each of our own functions with NumPy.
+by computer. Test 13 compares each from-scratch function with NumPy.
 """
 
 import math

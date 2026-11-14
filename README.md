@@ -8,31 +8,26 @@ from a Google Form. The program ranks the most similar people, explains which sh
 drove each match, lets each user's top 3 interests count more, and describes each person as a mix
 of three personality types by solving a system of equations.
 
-All linear algebra is written by us in `src/linalg_tools.py` and `src/similarity.py`, and checked
-against NumPy in `tests/tests.py`.
+All linear algebra is written from scratch (no NumPy shortcuts) in `src/linalg_tools.py` and
+`src/similarity.py`, and checked against NumPy in `tests/tests.py`.
 
-## Quick start
+## Quick start (Windows)
 
-```bash
-# 1. create and activate a virtual environment (once)
+**New to the project? Read [MANUAL.md](MANUAL.md) first.** It covers setup, testing, how the
+program works, and what each member must be able to explain.
+
+```
 python -m venv .venv
-.venv\Scripts\activate            # Windows
-source .venv/bin/activate         # Mac / Linux
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
 
-# 2. install the packages (once)
-pip install -r requirements.txt
-
-# 3. check that the math is correct (should print "18 of 18 tests passed")
-python tests/tests.py
-
-# 4. run the matcher
+python tests/tests.py                      # should print "18 of 18 tests passed"
 python src/main.py                         # interactive menu
 python src/main.py --code P07 --plots      # matches for respondent P07 + charts in report/figures/
 python src/main.py --code P07 --steps      # also show every Gauss-Jordan row operation
-
-# 5. open the notebook used for the presentation
-jupyter notebook notebooks/main.ipynb      # or open it directly in VS Code
 ```
+
+Open `notebooks/main.ipynb` in VS Code, choose the **.venv** kernel, and click **Run All**.
 
 ## Data
 
