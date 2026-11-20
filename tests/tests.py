@@ -25,7 +25,7 @@ from linalg_tools import (cramer, det, det_cofactor, dot, gauss_jordan, inverse,
                           mat_vec, norm, null_space, rank, solve_system)
 from personality import (archetype_matrix, archetypes_independent,                  # noqa: E402
                          personality_coordinates)
-from similarity import (cosine, explain_match, mutual_score, rank_matches,          # noqa: E402
+from similarity import (compare_profiles, cosine, explain_match, mutual_score, rank_matches,          # noqa: E402
                         score_all, weighted_cosine, weighted_dot)
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -191,6 +191,14 @@ def test_16_ranking_and_explanation():
     # A and C are opposite: A likes Adventurous and Athletic, C likes Introvert
     details = explain_match(A, C, labels)["difference_details"]
     assert ("Athletic/fitness", True) in details and ("Introvert/homebody", False) in details
+    # side-by-side comparison: ratings 5, 3, 1 are centered +2, 0, -2
+    u = [2, 2, 0, -2, 1]
+    v = [2, 2, 0, -2, 2]
+    info = compare_profiles(u, v, [0, 4], [0, 3], ["a", "b", "c", "d", "e"])
+    assert info == {"common_priorities": ["a"], "both_5": ["b"], "both_3": ["c"], "both_1": ["d"]}
+    # common priorities are never repeated in the "both rated" lists
+    info = compare_profiles(u, v, [2, 3], [2, 3], ["a", "b", "c", "d", "e"])
+    assert info == {"common_priorities": ["c", "d"], "both_5": ["a", "b"], "both_3": [], "both_1": []}
     # mutual score is the smaller of the two directions
     X2 = [A, B]
     assert close(mutual_score(X2, 0, 1, [1, 1, 1], [1, 1, 1]), cosine(A, B))
@@ -205,11 +213,11 @@ def test_17_survey_rank_report():
     assert report["rank"] == 2 and report["relations"]
 
 
-def test_18_loader_reads_demo_and_google_style_csv():
-    demo = load_responses(os.path.join(ROOT, "data", "demo_responses.csv"))
-    assert demo.raw.shape[1] == 18 and demo.raw.min() >= 1 and demo.raw.max() <= 5
-    assert demo.centered.min() >= -2 and demo.centered.max() <= 2
-    assert all(len(p) == 3 for p in demo.priorities)
+def test_18_loader_reads_survey_and_google_style_csv():
+    real = load_responses(os.path.join(ROOT, "data", "responses.csv"))   # our real survey
+    assert real.raw.shape == (25, 18) and real.raw.min() >= 1 and real.raw.max() <= 5
+    assert real.centered.min() >= -2 and real.centered.max() <= 2
+    assert all(len(p) == 3 for p in real.priorities) and not real.warnings
 
     # Google Forms style: question text as headers, ONE comma-separated priorities column.
     header = ["Timestamp", "Participant code"] + LABELS + \
@@ -223,6 +231,21 @@ def test_18_loader_reads_demo_and_google_style_csv():
         survey = load_responses(path)
     assert survey.codes == ["Z01"] and survey.centered[0].tolist() == [1] * 18
     assert survey.priorities[0] == [11, 6, 9] and len(survey.warnings) == 1
+
+    # Our real Google Form: "Name — description" questions, short names in the priority answers.
+    header = ["Timestamp"] + ["%s — a description of the interest." % n for n in
+              ["Adventurous", "Introvert", "Athletic", "Outdoors", "Music and concerts", "Movies and series",
+               "Gaming", "Reading", "Art", "Foodie", "Coffee", "Pets", "Party", "Fashion and style", "Tech",
+               "Humor", "Family", "Career-driven"]] + ["Which 3 interests matter most to you in a partner?"]
+    row = ["11/18/2026 10:27:24"] + ["5"] + ["3"] * 17 + ["Gaming, Coffee, Career-driven"]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "form.csv")
+        import csv
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows([header, row])
+        survey = load_responses(path)
+    assert survey.codes == ["R01"] and survey.centered[0].tolist() == [2] + [0] * 17
+    assert survey.priorities[0] == [6, 10, 17]
 
 
 def run_all():

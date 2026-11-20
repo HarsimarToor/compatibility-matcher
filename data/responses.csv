@@ -1,0 +1,26 @@
+code,adventurous,introvert,athletic,outdoors,music,movies,gaming,reading,art,foodie,coffee,pets,party,fashion,tech,humor,family,career,priority1,priority2,priority3
+P01,3,4,4,2,4,3,5,2,2,4,5,3,5,4,4,5,5,4,Gaming,Coffee,Party
+P02,3,3,5,2,3,4,5,2,2,4,3,5,1,4,2,5,4,4,Humor,Family,Career-driven
+P03,4,5,1,3,3,4,5,3,4,5,1,5,1,2,4,5,5,4,Gaming,Foodie,Family
+P04,4,5,5,5,5,3,3,2,4,5,5,3,3,3,3,3,4,3,Outdoors,Foodie,Career-driven
+P05,5,5,5,5,5,5,5,1,5,5,5,5,5,5,5,5,5,5,Adventurous,Outdoors,Gaming
+P06,4,5,2,3,3,4,4,4,4,4,4,4,2,3,4,4,3,5,Adventurous,Introvert,Career-driven
+P07,5,3,4,3,4,5,1,4,5,5,4,1,4,5,1,5,4,5,Fashion and style,Humor,Career-driven
+P08,3,3,4,3,3,3,1,2,2,4,3,3,2,3,3,3,2,3,Adventurous,Gaming,Humor
+P09,5,5,5,5,5,5,5,5,5,5,5,5,3,5,5,5,4,5,Athletic,Humor,Career-driven
+P10,5,5,5,3,5,5,5,4,3,5,5,5,5,5,3,5,5,5,Foodie,Humor,Career-driven
+P11,3,5,5,3,5,2,5,2,2,3,4,1,3,2,3,5,5,4,Music and concerts,Coffee,Family
+P12,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,Adventurous,Outdoors,Music and concerts
+P13,4,5,5,3,2,5,5,5,5,2,1,5,3,2,3,5,5,4,Athletic,Humor,Family
+P14,3,4,5,4,4,4,2,4,4,3,3,5,2,4,2,2,2,2,Athletic,Movies and series,Fashion and style
+P15,5,4,4,4,4,3,4,3,3,5,2,4,2,2,3,5,3,4,Adventurous,Humor,Career-driven
+P16,3,4,3,1,4,3,5,2,3,3,5,2,5,4,5,5,5,4,Gaming,Party,Tech
+P17,3,5,1,3,3,3,2,3,3,5,5,5,1,4,1,5,4,4,Foodie,Humor,Career-driven
+P18,4,5,5,5,1,5,5,5,3,3,1,3,1,1,3,5,5,5,Adventurous,Athletic,Humor
+P19,5,5,4,5,4,3,4,3,4,5,3,4,2,3,4,4,5,5,Adventurous,Foodie,Family
+P20,3,5,4,3,5,5,5,5,3,5,5,4,5,2,3,4,4,4,Introvert,Humor,Family
+P21,4,4,5,5,5,5,3,2,5,5,5,5,5,5,5,5,5,5,Fashion and style,Humor,Family
+P22,4,2,5,5,5,3,5,5,2,4,4,5,2,2,5,5,3,4,Gaming,Foodie,Humor
+P23,5,5,4,5,5,4,3,1,3,5,3,4,3,4,4,5,5,5,Adventurous,Music and concerts,Career-driven
+P24,5,5,5,5,5,5,5,3,4,5,3,1,5,5,1,5,5,5,Fashion and style,Humor,Family
+P25,4,5,4,2,3,4,5,5,2,4,5,5,1,1,4,5,5,4,Gaming,Family,Career-driven

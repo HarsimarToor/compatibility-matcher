@@ -61,6 +61,8 @@ _EXACT = {}
 for _i, (_key, _label) in enumerate(ATTRIBUTES):
     _EXACT[_norm(_key)] = _i
     _EXACT[_norm(_label)] = _i
+for _i, _name in enumerate(NAMES):
+    _EXACT[_norm(_name)] = _i
 _LABELS_LONGEST_FIRST = sorted(
     ((_norm(label), i) for i, (_, label) in enumerate(ATTRIBUTES)),
     key=lambda pair: -len(pair[0]),
@@ -69,13 +71,20 @@ _LABELS_LONGEST_FIRST = sorted(
 
 def attribute_index(name):
     """
-    Find which attribute a name refers to. Accepts the key ("pets"), the label
-    ("Pets"), or a longer question that contains the label. Returns None if no
-    attribute matches.
+    Find which attribute a name refers to. Accepts the key ("pets"), the short
+    name ("Pets"), the long label ("Music and concerts"), or a Google Form
+    question such as "Humor - Making people laugh..." (the part before the
+    dash is used). Returns None if no attribute matches.
     """
     n = _norm(name)
     if n in _EXACT:
         return _EXACT[n]
+    # Google Form questions: "Introvert — I recharge best..." -> "introvert"
+    for dash in (" — ", " – ", " - ", ":"):
+        if dash in n:
+            head = n.split(dash, 1)[0].strip()
+            if head in _EXACT:
+                return _EXACT[head]
     for label, i in _LABELS_LONGEST_FIRST:
         if label in n:
             return i

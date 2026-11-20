@@ -4,13 +4,12 @@ main.py - Run the Compatibility Matcher from the terminal.
 Examples
 --------
   python src/main.py                              interactive menu
-  python src/main.py --code P07                   matches for respondent P07
-  python src/main.py --code P07 --top 8 --plots   also save charts to report/figures/
+  python src/main.py --code P01                   matches for respondent P01
+  python src/main.py --code P01 --top 8 --plots   also save charts to report/figures/
   python src/main.py --steps                      also print every Gauss-Jordan row operation
   python src/main.py --ratings 4,2,5,4,3,5,2,3,4,5,4,5,3,2,3,5,4,3 --priorities "pets, music, foodie"
 
-The program uses data/responses.csv (real Google Form data) if it exists,
-otherwise data/demo_responses.csv (FAKE demo data).
+The program reads data/responses.csv: the real Google Form answers (25 respondents).
 """
 
 import argparse
@@ -29,11 +28,10 @@ from data import (LABELS, NAMES, N_ATTRS, find_index, load_responses, parse_prio
 from linalg_tools import fmt
 from personality import (ARCHETYPES, archetypes_independent, personality_coordinates,
                          type_counts)
-from similarity import explain_match, rank_matches
+from similarity import compare_profiles, explain_match, rank_matches
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REAL_DATA = os.path.join(ROOT, "data", "responses.csv")
-DEMO_DATA = os.path.join(ROOT, "data", "demo_responses.csv")
 FIGURES = os.path.join(ROOT, "report", "figures")
 
 
@@ -81,28 +79,31 @@ def show_results(survey, user_vec, user_label, priorities, exclude, top_k, steps
     else:
         print("Top-3 priorities: none (all interests count the same)")
 
-    print("\nTop %d matches" % len(matches))
-    print("%-5s %-6s %-7s %-20s %s" % ("Rank", "Code", "Score", "Without priorities", "Both like"))
+    show = lambda items: ", ".join(items) if items else "-"
+    header = ["Rank", "Code", "Score", "Without priorities", "Common priorities",
+              "Both rated 5", "Both rated 3", "Both rated 1"]
+    rows = []
     for rank_no, m in enumerate(matches, start=1):
-        why = explain_match(user_vec, survey.centered[m["index"]], NAMES)
-        shared = ", ".join(why["shared"]) if why["shared"] else "-"
-        print("%-5d %-6s %-7.3f %-20.3f %s" % (rank_no, m["code"], m["score"], m["plain"], shared))
-    print("Score: -1 = opposite interests, 0 = unrelated, +1 = identical interests.")
-    print("'Without priorities' is the same score with all 18 interests counted equally.")
+        info = compare_profiles(user_vec, survey.centered[m["index"]], priorities,
+                                survey.priorities[m["index"]], NAMES)
+        rows.append([str(rank_no), m["code"], "%.3f" % m["score"], "%.3f" % m["plain"],
+                     show(info["common_priorities"]), show(info["both_5"]),
+                     show(info["both_3"]), show(info["both_1"])])
+    widths = [max(len(r[c]) for r in [header] + rows) for c in range(len(header))]
+    line = lambda r: "  ".join(cell.ljust(wd) for cell, wd in zip(r, widths)).rstrip()
 
-    common = []
-    for m in matches:
-        same = [NAMES[i] for i in priorities if i in survey.priorities[m["index"]]]
-        if same:
-            common.append("  %-6s %s" % (m["code"], ", ".join(same)))
-    if common:
-        print("\nSame top-3 priority as %s:" % user_label)
-        print("\n".join(common))
+    print("\nTop %d matches" % len(matches))
+    print(line(header))
+    for r in rows:
+        print(line(r))
+    print("Score: -1 = opposite interests, 0 = unrelated, +1 = identical interests.")
+    print("'Without priorities' = the same score with all 18 interests counted equally.")
+    print("Interests in 'Common priorities' are not repeated in the 'Both rated' columns.")
 
     print("\nWhere they differ:")
     for m in matches:
         why = explain_match(user_vec, survey.centered[m["index"]], NAMES, top_n=2)
-        print("  %-6s %s" % (m["code"], describe_differences(why, user_label, m["code"])))
+        print("  %-5s %s" % (m["code"], describe_differences(why, user_label, m["code"])))
 
     # Personality type (Ch 2, 3, 4)
     names = [n for n, _ in ARCHETYPES]
@@ -141,7 +142,7 @@ def show_results(survey, user_vec, user_label, priorities, exclude, top_k, steps
 def main():
     parser = argparse.ArgumentParser(description="Compatibility Matcher (Linear Algebra project)")
     parser.add_argument("--data", help="path to the survey CSV")
-    parser.add_argument("--code", help="participant code of an existing respondent, e.g. P07")
+    parser.add_argument("--code", help="participant code of an existing respondent, e.g. P01")
     parser.add_argument("--ratings", help="18 ratings (1-5) separated by commas")
     parser.add_argument("--priorities", help="up to 3 interests that matter most (names or numbers 1-18)")
     parser.add_argument("--top", type=int, default=5, help="how many matches to show")
@@ -153,12 +154,12 @@ def main():
         import matplotlib
         matplotlib.use("Agg")  # no window needed, just save files
 
-    path = args.data or (REAL_DATA if os.path.exists(REAL_DATA) else DEMO_DATA)
+    path = args.data or REAL_DATA
+    if not os.path.exists(path):
+        raise SystemExit("Data file not found: %s" % path)
     survey = load_responses(path)
     print("=== Compatibility Matcher ===")
     print("Data: %s (%d respondents, %d interests)" % (os.path.relpath(path, ROOT), len(survey.codes), N_ATTRS))
-    if os.path.abspath(path) == os.path.abspath(DEMO_DATA):
-        print("NOTE: this is FAKE demo data. Put the real Google Form export in data/responses.csv.")
     for warning in survey.warnings:
         print("Warning:", warning)
 

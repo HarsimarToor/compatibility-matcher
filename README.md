@@ -23,17 +23,15 @@ python -m pip install -r requirements.txt
 
 python tests/tests.py                      # should print "18 of 18 tests passed"
 python src/main.py                         # interactive menu
-python src/main.py --code P07 --plots      # matches for respondent P07 + charts in report/figures/
-python src/main.py --code P07 --steps      # also show every Gauss-Jordan row operation
+python src/main.py --code P01 --plots      # matches for respondent P01 + charts in report/figures/
+python src/main.py --code P01 --steps      # also show every Gauss-Jordan row operation
 ```
 
 Open `notebooks/main.ipynb` in VS Code, choose the **.venv** kernel, and click **Run All**.
 
 ## Data
 
-* `data/demo_responses.csv` is **fake** demo data so the code can be tested now.
-  Regenerate it with `python src/make_demo_data.py`.
-* Put the real Google Form export in **`data/responses.csv`**. The program uses it automatically.
+* **`data/responses.csv`** holds the real Google Form answers of 25 respondents (P01 to P25).
 
 How to export: Google Form > Responses > Link to Sheets > in Google Sheets, File > Download >
 Comma-separated values (.csv). Rename the file to `responses.csv` and put it in `data/`.
@@ -55,7 +53,7 @@ Rows with missing or out-of-range ratings are skipped with a warning. The reposi
 ## Folder layout
 
 ```
-data/            demo_responses.csv (fake), responses.csv (real, added later)
+data/            responses.csv (the real survey answers)
 src/
   data.py          loading the CSV, centering (rating - 3), priority weights
   linalg_tools.py  OUR dot, norm, matrix-vector product, Gauss-Jordan, inverse, det, Cramer, rank, null space
@@ -64,7 +62,6 @@ src/
   checks.py        survey redundancy check with rank and null space
   plots.py         charts for the report
   main.py          the command-line program
-  make_demo_data.py  creates the fake demo data
 tests/tests.py   18 tests: every expected value worked out by hand, plus NumPy comparisons
 notebooks/main.ipynb  step-by-step sample run for the report and presentation
 report/figures/  charts saved by --plots

@@ -4,10 +4,9 @@ Read this after you clone the repository. It tells you how to set up your laptop
 that the program works, how the program works inside, and which code **you** must be able to
 explain in the defense.
 
-**Status:** the code is complete and tested (18 of 18 tests pass). What is still missing is not
-code: the real Google Form answers (`data/responses.csv`) and, optionally, final personality type
-profiles. Until the real data arrives, the program uses `data/demo_responses.csv`, which is
-**fake** data for 25 made-up people.
+**Status:** the code is complete and tested (18 of 18 tests pass), and `data/responses.csv` holds
+the **real** Google Form answers of our 25 respondents (codes P01 to P25, in the order they
+answered). The only optional change left is fine-tuning the personality type profiles.
 
 ---
 
@@ -58,20 +57,20 @@ Expected: 18 lines starting with `PASS`, then **18 of 18 tests passed**.
 
 **B. The program**
 ```
-python src/main.py --code P07
+python src/main.py --code P01
 ```
-Expected: the first match is **P15** with similarity **0.829**, sharing Humor, Movies and
-Music. Below that you see P07's personality type (**Outgoing Explorer**) and the survey rank
+Expected: the first match is **P16** with score **0.933**, with common priorities Gaming and
+Party. Below that you see P01's personality type (**Solo Athlete**) and the survey rank
 check.
 
 Other ways to run it:
 
 | Command | What it does |
 | --- | --- |
-| `python src/main.py` | Interactive: type a code like `P07`, or press Enter to answer the 18 questions yourself |
-| `python src/main.py --code P07 --top 8` | Show 8 matches instead of 5 |
-| `python src/main.py --code P07 --steps` | Also print **every Gauss-Jordan row operation** (great for the defense) |
-| `python src/main.py --code P07 --plots` | Also save charts to `report/figures/` |
+| `python src/main.py` | Interactive: type a code like `P01`, or press Enter to answer the 18 questions yourself |
+| `python src/main.py --code P01 --top 8` | Show 8 matches instead of 5 |
+| `python src/main.py --code P01 --steps` | Also print **every Gauss-Jordan row operation** (great for the defense) |
+| `python src/main.py --code P01 --plots` | Also save charts to `report/figures/` |
 
 **C. The notebook**
 Open `notebooks/main.ipynb`. In the top right, the kernel must say **.venv**. If it says
@@ -88,8 +87,7 @@ are good matches.
 
 ### Where the data comes from
 From a **file**, not typed in. Each row of the CSV is one person: a code (P01, P02, ...), 18
-ratings from 1 to 5, and their top 3 priorities. The program reads `data/responses.csv` if it
-exists, otherwise the fake `data/demo_responses.csv`.
+ratings from 1 to 5, and their top 3 priorities. The program reads `data/responses.csv`.
 
 You only type data by hand when the user is a **new person who is not in the file**: either
 answer the 18 questions in `python src/main.py`, or fill in `CUSTOM_RATINGS` in the notebook's
@@ -132,7 +130,7 @@ answer the 18 questions in `python src/main.py`, or fill in `CUSTOM_RATINGS` in 
 | `src/main.py` | Runs everything in order and prints the results. `show_results` is the flow from Section 3 | Understand the order |
 | `tests/tests.py` | 18 checks with answers worked out by hand; test 13 compares our functions with NumPy | Know what each test proves |
 | `notebooks/main.ipynb` | The step-by-step run used for the report and presentation | Run it and read the text |
-| `src/plots.py`, `src/make_demo_data.py` | Charts, and the fake data generator. No linear algebra | Skim |
+| `src/plots.py` | Charts. No linear algebra | Skim |
 
 Tips for reading in VS Code: **Ctrl+Shift+O** lists the functions in the open file, and
 **F12** on a function name jumps to where it is written.
@@ -176,15 +174,16 @@ Do each one on paper first, then check with the program. Undo any code change af
 `git restore <file>` (for example `git restore src/personality.py`).
 
 1. **Dot product.** Compute A . B for A = (3, -1, 4) and B = (2, 0, 4). Answer: 22 (test 1).
-2. **Gauss-Jordan by hand.** P07 rates Adventurous 5, Introvert 2, Athletic 3, so
-   b = (2, -1, 0) after subtracting 3. Solve M c = b with M's columns (2, 0, 1), (1, 1, 0),
-   (0, 1, 2). Then run `python src/main.py --code P07 --steps` and compare every row operation.
-   Answer: c = (6/5, -2/5, -3/5).
+2. **Gauss-Jordan by hand.** P01 rates Adventurous 3, Introvert 4, Athletic 4, so
+   b = (0, 1, 1) after subtracting 3. Solve M c = b with M's columns (2, 0, 1), (1, 1, 0),
+   (0, 1, 2). Then run `python src/main.py --code P01 --steps` and compare every row operation.
+   Answer: c = (-1/5, 2/5, 3/5). (Bonus: P07 gives b = (2, 0, 1), exactly the Outgoing Explorer
+   profile, so c = (1, 0, 0). Why?)
 3. **Determinant.** Compute det(M) for the same M by cofactor expansion. Answer: 5.
 4. **What do the weights do?** In `src/data.py`, change `PRIORITY_WEIGHT = 2.0` to `1.0` and run
-   `python src/main.py --code P07`. The Score column now equals the "Without priorities" column,
-   and the order changes: P11 moves to first place instead of P15. Explain why. Then undo the
-   change.
+   `python src/main.py --code P01`. The Score column now equals the "Without priorities" column,
+   and the order changes: P11 moves into third place and P05 drops out. Explain why. Then undo
+   the change.
 5. **What if the types are dependent?** In `src/personality.py`, change the third type to
    `(3, 1, 1)` (the sum of the first two). Run the program: det(M) becomes 0 and it stops with
    *The archetypes are not independent*. Explain why using the Equivalent Statements from
@@ -196,11 +195,14 @@ Do each one on paper first, then check with the program. Undo any code change af
 
 ## 7. Using the real survey data
 
+`data/responses.csv` already holds the 25 real responses. If more answers come in, add them as
+new rows in the same format (code, 18 ratings, 3 priorities), or export the form again:
+
 1. In the Google Form, open **Responses**, then **Link to Sheets**.
 2. In Google Sheets: **File > Download > Comma-separated values (.csv)**.
-3. Rename the file to `responses.csv` and put it in the `data/` folder.
-4. Run `python tests/tests.py`, then `python src/main.py`. The line `Data:` should now say
-   `data/responses.csv`.
+3. Save it as `data/responses.csv` (replacing the old one).
+4. Run `python tests/tests.py`, then `python src/main.py`. Test 18 expects exactly 25 rows, so
+   update that number in `tests/tests.py` if the count changes.
 
 The header row must name each interest with its key (`adventurous`, `introvert`, `athletic`,
 `outdoors`, `music`, `movies`, `gaming`, `reading`, `art`, `foodie`, `coffee`, `pets`, `party`,
