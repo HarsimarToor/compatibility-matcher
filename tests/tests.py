@@ -188,6 +188,9 @@ def test_16_ranking_and_explanation():
     why = explain_match(A, B, labels)
     assert why["shared"] == ["Athletic/fitness", "Adventurous"]
     assert explain_match(A, C, labels)["shared"] == []
+    # A and C are opposite: A likes Adventurous and Athletic, C likes Introvert
+    details = explain_match(A, C, labels)["difference_details"]
+    assert ("Athletic/fitness", True) in details and ("Introvert/homebody", False) in details
     # mutual score is the smaller of the two directions
     X2 = [A, B]
     assert close(mutual_score(X2, 0, 1, [1, 1, 1], [1, 1, 1]), cosine(A, B))

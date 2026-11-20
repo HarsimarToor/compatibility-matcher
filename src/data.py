@@ -38,6 +38,11 @@ ATTRIBUTES = [
 ]
 KEYS = [k for k, _ in ATTRIBUTES]
 LABELS = [label for _, label in ATTRIBUTES]
+# Short names used in the program's output (the long labels above are only used
+# to recognise the columns of the Google Form export).
+NAMES = ["Adventurous", "Introvert", "Athletic", "Outdoors", "Music", "Movies",
+         "Gaming", "Reading", "Art", "Foodie", "Coffee", "Pets", "Party",
+         "Fashion", "Tech", "Humor", "Family", "Career"]
 N_ATTRS = len(ATTRIBUTES)
 
 SCALE_MIDPOINT = 3      # the middle of the 1-5 scale

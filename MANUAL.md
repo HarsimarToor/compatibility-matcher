@@ -182,7 +182,7 @@ Do each one on paper first, then check with the program. Undo any code change af
    Answer: c = (6/5, -2/5, -3/5).
 3. **Determinant.** Compute det(M) for the same M by cofactor expansion. Answer: 5.
 4. **What do the weights do?** In `src/data.py`, change `PRIORITY_WEIGHT = 2.0` to `1.0` and run
-   `python src/main.py --code P07`. The Similarity column now equals the plain cosine column,
+   `python src/main.py --code P07`. The Score column now equals the "Without priorities" column,
    and the order changes: P11 moves to first place instead of P15. Explain why. Then undo the
    change.
 5. **What if the types are dependent?** In `src/personality.py`, change the third type to

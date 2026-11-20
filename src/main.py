@@ -24,7 +24,7 @@ except Exception:
     pass
 
 from checks import survey_rank_report
-from data import (LABELS, N_ATTRS, find_index, load_responses, parse_priorities,
+from data import (LABELS, NAMES, N_ATTRS, find_index, load_responses, parse_priorities,
                   user_vector_from_ratings, weights_from_priorities)
 from linalg_tools import fmt
 from personality import (ARCHETYPES, archetypes_independent, personality_coordinates,
@@ -41,9 +41,9 @@ def ask_ratings():
     """Ask the user for their 18 ratings, one interest at a time."""
     print("\nRate each interest from 1 (not at all) to 5 (love it).")
     values = []
-    for label in LABELS:
+    for name in NAMES:
         while True:
-            text = input("  %-28s [1-5]: " % label).strip()
+            text = input("  %-12s [1-5]: " % name).strip()
             if text in ("1", "2", "3", "4", "5"):
                 values.append(int(text))
                 break
@@ -54,10 +54,21 @@ def ask_ratings():
 def ask_priorities():
     """Ask for up to 3 interests that matter most in a partner."""
     print("\nOptional: pick up to 3 interests that matter most to you in a partner.")
-    for i, label in enumerate(LABELS, start=1):
-        print("  %2d. %s" % (i, label))
+    for i, name in enumerate(NAMES, start=1):
+        print("  %2d. %s" % (i, name))
     text = input("Type up to 3 numbers separated by commas (Enter to skip): ")
     return parse_priorities(text)
+
+
+def describe_differences(why, user_label, other_label):
+    """Turn the differences into plain sentences."""
+    parts = []
+    for name, user_likes in why["difference_details"]:
+        if user_likes:
+            parts.append("%s likes %s, %s doesn't" % (user_label, name, other_label))
+        else:
+            parts.append("%s likes %s, %s doesn't" % (other_label, name, user_label))
+    return "; ".join(parts) if parts else "no real differences"
 
 
 def show_results(survey, user_vec, user_label, priorities, exclude, top_k, steps, plots):
@@ -66,35 +77,50 @@ def show_results(survey, user_vec, user_label, priorities, exclude, top_k, steps
 
     print("\nUser: %s" % user_label)
     if priorities:
-        print("Priorities (weight 2): %s" % ", ".join(LABELS[i] for i in priorities))
+        print("Top-3 priorities (count double): %s" % ", ".join(NAMES[i] for i in priorities))
     else:
-        print("Priorities: none (all interests weighted equally)")
+        print("Top-3 priorities: none (all interests count the same)")
 
     print("\nTop %d matches" % len(matches))
-    print("%-5s %-8s %-12s %-14s %s" % ("Rank", "Code", "Similarity", "(plain cosine)", "Shared interests"))
+    print("%-5s %-6s %-7s %-20s %s" % ("Rank", "Code", "Score", "Without priorities", "Both like"))
     for rank_no, m in enumerate(matches, start=1):
-        why = explain_match(user_vec, survey.centered[m["index"]], LABELS)
+        why = explain_match(user_vec, survey.centered[m["index"]], NAMES)
         shared = ", ".join(why["shared"]) if why["shared"] else "-"
-        print("%-5d %-8s %-12.3f %-14.3f %s" % (rank_no, m["code"], m["score"], m["plain"], shared))
-    print("\nWhere they differ most:")
+        print("%-5d %-6s %-7.3f %-20.3f %s" % (rank_no, m["code"], m["score"], m["plain"], shared))
+    print("Score: -1 = opposite interests, 0 = unrelated, +1 = identical interests.")
+    print("'Without priorities' is the same score with all 18 interests counted equally.")
+
+    common = []
     for m in matches:
-        why = explain_match(user_vec, survey.centered[m["index"]], LABELS, top_n=2)
-        diff = ", ".join(why["differences"]) if why["differences"] else "-"
-        print("  %-8s %s" % (m["code"], diff))
+        same = [NAMES[i] for i in priorities if i in survey.priorities[m["index"]]]
+        if same:
+            common.append("  %-6s %s" % (m["code"], ", ".join(same)))
+    if common:
+        print("\nSame top-3 priority as %s:" % user_label)
+        print("\n".join(common))
+
+    print("\nWhere they differ:")
+    for m in matches:
+        why = explain_match(user_vec, survey.centered[m["index"]], NAMES, top_n=2)
+        print("  %-6s %s" % (m["code"], describe_differences(why, user_label, m["code"])))
 
     # Personality type (Ch 2, 3, 4)
-    print("\nPersonality type (first three interests, Ax = b)")
-    independent, d = archetypes_independent()
-    print("  Type profiles independent? det(M) = %s -> %s" % (fmt(d), "yes, they form a basis" if independent else "NO"))
-    person = personality_coordinates(user_vec, verbose=steps)
     names = [n for n, _ in ARCHETYPES]
-    for name, c in zip(names, person["coordinates"]):
-        print("  %-18s %s" % (name, fmt(c)))
-    print("  Dominant type: %s" % person["dominant"])
-    print("  Cramer's rule gives the same coordinates: %s" % ("yes" if person["agree"] else "NO"))
+    person = personality_coordinates(user_vec, verbose=steps)
+    coords = [float(c) for c in person["coordinates"]]
+    least = names[min(range(3), key=lambda k: coords[k])]
+    print("\nPersonality type (based on Adventurous, Introvert, Athletic)")
+    print("  %s is closest to: %s (and least like: %s)" % (user_label, person["dominant"], least))
+    print("  Mix of the 3 types (positive = like this type, negative = unlike it):")
+    for name, c, exact in zip(names, coords, person["coordinates"]):
+        print("    %-18s %+.2f   (= %s)" % (name, c, fmt(exact)))
+    independent, d = archetypes_independent()
+    print("  Math check: the 3 types are %s (det = %s), and Cramer's rule %s Gauss-Jordan."
+          % ("independent" if independent else "NOT independent", fmt(d),
+             "agrees with" if person["agree"] else "DISAGREES with"))
 
     # Survey rank check (Ch 4.9)
-    report = survey_rank_report(survey.centered, LABELS)
+    report = survey_rank_report(survey.centered, NAMES)
     print("\nSurvey check: rank %d of %d interests with %d respondents" %
           (report["rank"], report["attributes"], report["respondents"]))
     print("  " + report["note"])

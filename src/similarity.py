@@ -83,15 +83,19 @@ def rank_matches(codes, X, u, w=None, exclude=None, top_k=5):
 def explain_match(u, v, labels, top_n=3):
     """
     "Why you matched": each interest contributes u_i * v_i to the dot product.
-      shared      interests where BOTH people lean positive, biggest products first
-      differences interests where the two lean in opposite directions
+      shared       interests BOTH people like (both positive), biggest product first
+      differences  interests where one likes it and the other dislikes it
+                   (negative product), biggest disagreement first
+      difference_details  the same differences as (interest, True if the USER
+                   is the one who likes it)
     """
     products = [(u[i] * v[i], i) for i in range(len(u))]
     shared = sorted([p for p in products if u[p[1]] > 0 and v[p[1]] > 0], reverse=True)
-    differences = sorted([p for p in products if p[0] < 0])
+    differences = sorted([p for p in products if p[0] < 0])[:top_n]
     return {
         "shared": [labels[i] for _, i in shared[:top_n]],
-        "differences": [labels[i] for _, i in differences[:top_n]],
+        "differences": [labels[i] for _, i in differences],
+        "difference_details": [(labels[i], u[i] > 0) for _, i in differences],
     }
 
 
